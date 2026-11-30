@@ -96,7 +96,9 @@ const RANURAS: [Ranura; 9] = [
 
 const SCX_ESTADO: &str = "sys/kernel/sched_ext/state";
 const SCX_OPS: &str = "sys/kernel/sched_ext/root/ops";
-const SCX_DIRS: [&str; 2] = ["usr/bin", "usr/sbin"];
+// Where schedulers may live: system packages (/usr/bin, /usr/sbin) and local root-owned installs
+// (/usr/local/sbin, for schedulers built on the machine itself). Never user-writable paths.
+const SCX_DIRS: [&str; 3] = ["usr/bin", "usr/sbin", "usr/local/sbin"];
 const ESTADO_DIR: &str = "run/tisma-ranuras";
 const CPUIDLE: &str = "sys/devices/system/cpu/cpuidle";
 const TCP: &str = "proc/sys/net/ipv4";

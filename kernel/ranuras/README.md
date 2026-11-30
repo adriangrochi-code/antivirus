@@ -31,7 +31,7 @@ tisma-ranuras revertir                     # vuelve a lo que había antes del pr
 Garantías:
 
 - **Vocabulario cerrado:** las piezas válidas son las que ofrece el kernel en ese momento; los planificadores,
-  solo programas `scx_[a-z0-9_]+` de `/usr/bin` o `/usr/sbin`. No acepta rutas.
+  solo programas `scx_[a-z0-9_]+` de `/usr/bin`, `/usr/sbin` o `/usr/local/sbin`. No acepta rutas.
 - **Verificación:** cada cambio se lee de vuelta. El planificador debe tomar el control y seguir activo; si no,
   se detiene y el kernel vuelve solo a `eevdf` (sched_ext también lo expulsa si se porta mal).
 - **Reversible:** si un cambio falla se deja lo anterior; `aplicar` deshace todo si falla una línea; el estado
