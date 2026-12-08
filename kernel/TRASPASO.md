@@ -155,3 +155,65 @@ Pégalo como primer mensaje en Claude Code, dentro de una copia de esta rama:
 > ThinkPad A275 con KVM. Primero comprueba el estado con `./kernel/armar-local.sh comprobar` y dime qué falta
 > para compilar e instalar el kernel; no cambies nada del sistema sin preguntarme. Respóndeme en español, simple
 > y corto.
+
+---
+
+## 7. La ISO de TISMA OS (escritorio completo)
+
+La ISO la construye la sesión principal desde su rama, **`ccr-8ab6bd04-4px8f0`**. Por decisión del proyecto
+arranca con el **kernel firmado de Debian**: el kernel experimental de este documento se instala después, encima,
+con `kernel/armar-local.sh`.
+
+### Opción A: descargar la ISO ya hecha (recomendada)
+
+Última versión: `v0.9-preview23`, de 1,8 GB. La VM de análisis de Escudo, de 207 MB, va aparte y Escudo la
+descarga sola.
+
+```sh
+R=https://github.com/adriangrochi-code/antivirus/releases/download/v0.9-preview23
+curl -LO $R/tisma-os-v0.9-preview23-amd64.iso
+curl -LO $R/tisma-os-v0.9-preview23-amd64.iso.sha256
+sha256sum -c tisma-os-v0.9-preview23-amd64.iso.sha256      # debe decir «La suma coincide» / «OK»
+```
+
+Si el repositorio es privado, descárgala desde la página de Releases con tu cuenta, o con
+`gh release download v0.9-preview23`.
+
+**Copiarla a un USB** (se borra todo el USB):
+
+```sh
+lsblk                                   # identifica el USB, p. ej. /dev/sdb; NO un disco del equipo
+sudo dd if=tisma-os-v0.9-preview23-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync
+```
+
+También sirven «KDE ISO Image Writer» o «Fedora Media Writer». La ISO es híbrida (BIOS y UEFI) y arranca con
+Secure Boot activado.
+
+### Opción B: construir la ISO en tu equipo
+
+Necesitas Debian trixie, unos 30 GB libres, varias horas y root, porque se usa debootstrap.
+
+```sh
+git clone -b ccr-8ab6bd04-4px8f0 https://github.com/adriangrochi-code/antivirus.git tisma-os
+cd tisma-os
+sudo apt-get install -y build-essential bc flex bison libssl-dev libelf-dev libdw-dev dwarves debhelper \
+    debootstrap debian-archive-keyring squashfs-tools xorriso grub-common grub-pc-bin grub-efi-amd64-bin \
+    mtools dosfstools sbsigntool librsvg2-bin rsync cpio zstd qemu-system-x86 busybox-static git curl \
+    python3-pip python3-pil
+make kernel-minimal          # kernel TISMA de la ISO (rápido)
+make test                    # pruebas automáticas
+make iso                     # ISO híbrida en build/ (pide sudo)
+```
+
+- **Kernel TISMA firmado dentro de la ISO:** añade tu clave MOK con
+  `TISMA_SB_KEY=/root/tisma-mok/tisma-mok.key TISMA_SB_CERT=/root/tisma-mok/tisma-mok.crt make iso`.
+  Sin la clave, la ISO arranca con el kernel de Debian, y Secure Boot funciona igual.
+- **Todo dentro de la ISO, sin descargas posteriores:** `TISMA_ISO_COMPLETA=1 make iso`. La ISO sale más grande.
+- **Probarla en una VM:** `make iso-minima && make iso-test`, o abre la ISO en GNOME Boxes.
+
+### Orden completo para el A275
+
+1. Instala TISMA OS desde el USB (opción A o B).
+2. En el sistema instalado, clona `kernel-experimentos` y ejecuta `./kernel/armar-local.sh todo`.
+3. Reinicia con el kernel TISMA y ejecuta `./kernel/armar-local.sh verificar`.
+4. Mide con el kernel de Debian y con el TISMA (sección 5, punto 1).
